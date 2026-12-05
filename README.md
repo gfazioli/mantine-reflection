@@ -1,6 +1,6 @@
 # Mantine Reflection Component
 
-<img alt="Mantine Reflection" src="https://github.com/gfazioli/mantine-reflection/blob/master/logo.jpeg" />
+<img alt="Mantine Reflection" src="https://mantine-extensions.vercel.app/images/mantine-reflection.jpeg" />
 
 <div align="center">
 

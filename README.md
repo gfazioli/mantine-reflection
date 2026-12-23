@@ -27,6 +27,12 @@ It requires **Mantine 9.x** and **React 19**.
 
 [Mantine Reflection](https://gfazioli.github.io/mantine-reflection/) adds a mirrored reflection effect to any React component or image.
 
+## Video tutorial
+
+[![Add a water reflection to your page | Mantine Extensions Tutorial 29](https://i.ytimg.com/vi/A8E6OdHxIro/maxresdefault.jpg)](https://www.youtube.com/watch?v=A8E6OdHxIro)
+
+**Add a water reflection to your page** (2:33): install Reflection, make room for the water below a boat, put the boat inside Reflection, turn the shadow off, set how strong the reflection is and where it fades, make the water move with ripple, change the boat from the state, and know when a still reflection is the better one. More in the [Mantine Extensions Tutorials](https://www.youtube.com/playlist?list=PLdYqZHmBU1Bk) playlist.
+
 ## Features
 
 - 🪞 **Reflection effect**: Mirror any React children with configurable opacity, blur, stretch, and gradient fade

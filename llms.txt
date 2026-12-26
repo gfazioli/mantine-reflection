@@ -1,0 +1,319 @@
+# @gfazioli/mantine-reflection
+
+> A Mantine component that adds a reflection effect to its children.
+
+- Version: 3.0.23
+- Install: `npm install @gfazioli/mantine-reflection`
+- Import: `import { Reflection } from '@gfazioli/mantine-reflection';`
+- Styles, required once at the root of the application, after `@mantine/core/styles.css`: `import '@gfazioli/mantine-reflection/styles.css';`
+- Requires: @mantine/core >=9.0.0, @mantine/hooks >=9.0.0, react ^18.x || ^19.x, react-dom ^18.x || ^19.x
+- Documentation: https://gfazioli.github.io/mantine-reflection/
+- Source: https://github.com/gfazioli/mantine-reflection
+
+## Installation
+
+```bash
+npm install @gfazioli/mantine-reflection
+```
+
+After installation import package styles at the root of your application:
+
+```tsx
+import '@gfazioli/mantine-reflection/styles.css';
+```
+
+You can import styles within a layer `@layer mantine-reflection` by importing `@gfazioli/mantine-reflection/styles.layer.css` file.
+
+```tsx
+import '@gfazioli/mantine-reflection/styles.layer.css';
+```
+
+## Usage
+
+The `Reflection` component simply wraps the content to be reflected.
+
+```tsx
+import { Reflection } from '@gfazioli/mantine-reflection';
+
+function Demo() {
+  return (
+    <Reflection rippleStrength={30} rippleFrequency={0.025}>
+      <img width={150} height={150} style={{ display: 'block', borderRadius: '50%', objectFit: 'cover' }} alt="test" src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-1.png"
+      />
+    </Reflection>
+  );
+}
+```
+
+> **Reflection Blur**: The `reflectionBlur` prop adds a blur effect to the reflection. The blur is automatically padded to prevent edge clipping — no manual padding needed.
+
+## Video tutorial
+
+[Add a water reflection to your page](https://www.youtube.com/watch?v=A8E6OdHxIro): Install Reflection, make room for the water below a boat, put the boat inside Reflection, turn the shadow off, set how strong the reflection is and where it fades, make the water move with ripple, change the boat from the state, and know when a still reflection is the better one.
+
+## The Image tag
+
+The `img` tag requires to be in `display: block` in order to avoid padding below it. For this reason, a `style` has been added to force the behavior.
+
+```tsx
+import { Reflection } from '@gfazioli/mantine-reflection';
+import { Group } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Group mt="5%" gap={100} justify="center">
+      <Reflection>
+        <img
+          width={150}
+          height={150}
+          style={{ display: 'block', objectFit: 'cover' }}
+          alt="test"
+          src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-2.png"
+        />
+      </Reflection>
+
+      <Reflection>
+        <img width={150} height={150} style={{ objectFit: 'cover' }} alt="test" src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-2.png" />
+      </Reflection>
+    </Group>
+  );
+}
+```
+
+## Responsive props
+
+Several props support responsive values using Mantine breakpoint objects — the same pattern used by Mantine core components like `SimpleGrid`. Under the hood, CSS media queries are generated via `InlineStyles`, so there are **no React re-renders** on resize.
+
+The following props accept responsive breakpoint objects:
+
+| Prop | Description |
+| --- | --- |
+| `reflectionDistance` | Distance between the original element and the reflection |
+| `reflectionOpacity` | Opacity of the reflection (e.g., reduce on mobile) |
+| `reflectionBlur` | Blur applied to the reflection (e.g., softer on small screens) |
+| `shadowSize` | Shadow size below the original element |
+
+```tsx
+<Reflection
+  reflectionDistance={{ base: 0, sm: 8, md: 16 }}
+  reflectionOpacity={{ base: 0.15, sm: 0.25, md: 0.4 }}
+  reflectionBlur={{ base: 2, sm: 1, md: 0 }}
+  shadowSize={{ base: 5, sm: 8, md: 12 }}
+>
+  <img ... />
+</Reflection>
+```
+
+Each prop also accepts a static value as before — responsive objects are entirely optional.
+
+```tsx
+import { Reflection } from '@gfazioli/mantine-reflection';
+
+function Demo() {
+  return (
+    <Reflection
+      reflectionDistance={{ base: 0, sm: 8, md: 16 }}
+      reflectionOpacity={{ base: 0.15, sm: 0.25, md: 0.4 }}
+      reflectionBlur={{ base: 2, sm: 1, md: 0 }}
+      shadowSize={{ base: 5, sm: 8, md: 12 }}
+    >
+      <img
+        width={200}
+        height={200}
+        style={{ display: 'block', borderRadius: 8, objectFit: 'cover' }}
+        alt="responsive"
+        src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-6.png"
+      />
+    </Reflection>
+  );
+}
+```
+
+## Components
+
+You may use the `Reflection` component to reflect other components.
+
+```tsx
+import { Reflection } from '@gfazioli/mantine-reflection';
+import { Button } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Reflection>
+      <Button>Hello World!</Button>
+    </Reflection>
+  );
+}
+```
+
+## Example: Complex components
+
+For complex components, you may need to disable certain components to prevent the mirrored version from functioning as a copy. In this example, we used the prop `disableChildren` for the right component. When enabled, all interactive elements in the reflection are set to `disabled` with `tabIndex={-1}`, preventing both mouse and keyboard interaction. The reflection is also marked as `aria-hidden` for screen readers.
+
+```tsx
+import { Reflection } from '@gfazioli/mantine-reflection';
+import { Button, Group, Input, Paper, Stack } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Group mt="5%" gap={120} justify="center">
+      <Reflection>
+        <Paper withBorder w={230} p={16}>
+          <Stack>
+            <img
+              style={{
+                borderRadius: '8px',
+                width: '100%',
+                height: 150,
+                objectFit: 'cover',
+              }}
+              alt="test"
+              src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-3.png"
+            />
+            <Input placeholder="Click and press TAB 2 times" />
+            <Button>Cancel</Button>
+          </Stack>
+        </Paper>
+      </Reflection>
+      <Reflection disableChildren>
+        <Paper withBorder w={230} p={16}>
+          <Stack>
+            <img
+              style={{
+                borderRadius: '8px',
+                width: '100%',
+                height: 150,
+                objectFit: 'cover',
+              }}
+              alt="test"
+              src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-3.png"
+            />
+            <Input placeholder="Your name" />
+            <Button>Cancel</Button>
+          </Stack>
+        </Paper>
+      </Reflection>
+    </Group>
+  );
+}
+```
+
+## Water ripple effect
+
+Set `ripple` to add a water distortion effect to the reflection using SVG filters (`feTurbulence` + `feDisplacementMap`). Configure the effect with:
+
+- `rippleStrength` (1-50, default 4) — distortion intensity
+- `rippleFrequency` (default 0.01) — wave density, higher = more waves
+- `rippleSpeed` (0-10, default 3) — animation speed, higher = faster, 0 for static
+- `rippleOctaves` (1-4, default 1) — noise detail level
+- `rippleSeed` (default 1) — seed for reproducible patterns
+
+```tsx
+import { Reflection } from '@gfazioli/mantine-reflection';
+
+function Demo() {
+  return (
+    <Reflection ripple rippleStrength={8} rippleFrequency={0.015} rippleSpeed={4}>
+      <img
+        width={200}
+        height={200}
+        style={{ display: 'block', borderRadius: 8, objectFit: 'cover' }}
+        alt="ripple"
+        src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-4.png"
+      />
+    </Reflection>
+  );
+}
+```
+
+## Dark mode shadow
+
+Set `shadowColor="auto"` to automatically switch the shadow color between black (light mode) and white (dark mode). This uses CSS `light-dark()` for seamless theme adaptation.
+
+```tsx
+import { Reflection } from '@gfazioli/mantine-reflection';
+
+function Demo() {
+  return (
+    <Reflection shadowColor="auto">
+      <img
+        width={150}
+        height={150}
+        style={{ display: 'block', borderRadius: '50%', objectFit: 'cover' }}
+        alt="auto shadow"
+        src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-5.png"
+      />
+    </Reflection>
+  );
+}
+```
+
+## Accessibility
+
+The reflection is purely decorative:
+
+- The reflection div is marked with `aria-hidden="true"` and `role="presentation"`
+- When `disableChildren` is enabled, all interactive elements are set to `disabled` with `tabIndex={-1}`
+- The `reflectionBlur` filter is automatically disabled when the user has `prefers-reduced-motion` enabled in their OS settings
+
+## Props
+
+### Reflection props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Children to reflect |
+| `disableChildren` | `boolean` | `false` | Disable the children in the reflection copy to prevent interaction |
+| `reflectionBlur` | `StyleProp<number \| (string & {})>` | `0` | The blur of the reflection in pixels, supports responsive values. The reflection is padded to prevent blur clipping. |
+| `reflectionDistance` | `StyleProp<number \| MantineSize \| (string & {})>` | `0` | The distance of the reflection from the original element, supports responsive values |
+| `reflectionEnd` | `number` | `75` | The end of the reflection (gradient) |
+| `reflectionOpacity` | `StyleProp<number \| (string & {})>` | `0.3` | The opacity of the reflection, supports responsive values |
+| `reflectionStart` | `number` | `25` | The start of the reflection (gradient) |
+| `reflectionStretch` | `number` | `1` | The stretch of the reflection. You may want to adjust `reflectionDistance` accordingly |
+| `ripple` | `boolean` | `false` | Enable water ripple distortion effect on the reflection |
+| `rippleFrequency` | `number` | `0.01` | Ripple wave frequency — higher values produce more waves |
+| `rippleOctaves` | `number` | `1` | Number of noise octaves (1-4). Higher = more detail but heavier. |
+| `rippleSeed` | `number` | `1` | Noise seed for reproducible patterns |
+| `rippleSpeed` | `number` | `3` | Ripple animation speed (0.1-10), higher = faster. 0 for static. |
+| `rippleStrength` | `number` | `4` | Ripple distortion strength (1-50) |
+| `shadow` | `boolean` | `true` | Enable/disable shadow effect |
+| `shadowBlur` | `number` | `0` | The blur of the shadow |
+| `shadowColor` | `string` | `'black'` | The color of the shadow. Set to 'auto' for automatic light/dark mode switching |
+| `shadowOffset` | `number` | `-4` | The offset of the shadow |
+| `shadowOpacity` | `number` | `0.5` | The opacity of the shadow |
+| `shadowScaleX` | `number` | `1.5` | The scale of the shadow in the x-axis |
+| `shadowScaleY` | `number` | `1` | The scale of the shadow in the y-axis |
+| `shadowSize` | `StyleProp<number \| MantineSize \| (string & {})>` | `10` | The size of the shadow, supports responsive values |
+
+## Styles API reference
+
+### Reflection Styles API reference
+
+**Reflection selectors**
+
+| Selector | Static selector | Description |
+| --- | --- | --- |
+| root | `.mantine-Reflection-root` | Root element |
+| reflection | `.mantine-Reflection-reflection` | Reflection element |
+
+**Reflection CSS variables**
+
+| Selector | Variable | Description |
+| --- | --- | --- |
+| root | `--shadow-offset` | Controls the shadow `offset` |
+| root | `--shadow-opacity` | Controls the shadow `opacity` |
+| root | `--shadow-blur` | Controls the shadow `blur` |
+| root | `--shadow-color` | Controls the shadow `color` |
+| reflection | `--reflection-distance` | Controls the reflection `distance` (supports responsive values) |
+| reflection | `--reflection-opacity` | Controls the reflection `opacity` |
+| reflection | `--reflection-start` | Controls the reflection gradient `start` |
+| reflection | `--reflection-end` | Controls the reflection gradient `end` |
+| reflection | `--reflection-stretch` | Controls the reflection `stretch` |
+| reflection | `--reflection-blur` | Controls the reflection `blur` |
+
+**Reflection data attributes**
+
+| Selector | Attribute | Condition | Value |
+| --- | --- | --- | --- |
+| root | `data-shadow` | `shadow` prop is `true` | - |
+| root | `data-shadow-auto` | `shadowColor` is `auto` | - |

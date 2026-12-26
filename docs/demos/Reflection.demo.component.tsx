@@ -14,6 +14,7 @@ function Wrapper(props: any) {
 
 const code = `
 import { Reflection } from '@gfazioli/mantine-reflection';
+import { Button } from '@mantine/core';
 
 function Demo() {
   return (

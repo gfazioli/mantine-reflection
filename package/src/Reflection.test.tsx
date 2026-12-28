@@ -1,4 +1,5 @@
 import { render } from '@mantine-tests/core';
+import { act } from '@testing-library/react';
 import React from 'react';
 import { Reflection } from './Reflection';
 
@@ -107,6 +108,48 @@ describe('Reflection', () => {
       </Reflection>
     );
     expect(container.querySelector('filter')).toBeTruthy();
+  });
+
+  it('starts and stops the ripple animation when the motion preference changes', () => {
+    const matchMedia = window.matchMedia;
+    const motion = Object.assign(new EventTarget(), {
+      media: '(prefers-reduced-motion: reduce)',
+      matches: true,
+    });
+    window.matchMedia = (query) =>
+      query === motion.media ? (motion as MediaQueryList) : matchMedia(query);
+
+    function setReducedMotion(matches: boolean) {
+      motion.matches = matches;
+      act(() => {
+        motion.dispatchEvent(Object.assign(new Event('change'), { matches }));
+      });
+    }
+
+    try {
+      const { container } = render(
+        <Reflection ripple rippleSpeed={4}>
+          <div>Test</div>
+        </Reflection>
+      );
+      expect(container.querySelector('animate')).toBeNull();
+      setReducedMotion(false);
+      expect(container.querySelector('animate')?.getAttribute('dur')).toBe('7s');
+      setReducedMotion(true);
+      expect(container.querySelector('animate')).toBeNull();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  });
+
+  it('keeps a zero-speed ripple static', () => {
+    const { container } = render(
+      <Reflection ripple rippleSpeed={0}>
+        <div>Test</div>
+      </Reflection>
+    );
+    expect(container.querySelector('filter')).toBeTruthy();
+    expect(container.querySelector('animate')).toBeNull();
   });
 
   it('does not render SVG filter when ripple is false', () => {

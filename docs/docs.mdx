@@ -128,3 +128,4 @@ The reflection is purely decorative:
 - The reflection div is marked with `aria-hidden="true"` and `role="presentation"`
 - When `disableChildren` is enabled, all interactive elements are set to `disabled` with `tabIndex={-1}`
 - The `reflectionBlur` filter is automatically disabled when the user has `prefers-reduced-motion` enabled in their OS settings
+- The same setting stops the `ripple` animation. Turn reduced motion off to resume the effect when `rippleSpeed` is greater than zero.

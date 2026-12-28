@@ -19,6 +19,7 @@ import {
   useStyles,
   type MantineBreakpoint,
 } from '@mantine/core';
+import { useReducedMotion } from '@mantine/hooks';
 import React, { ReactNode, useId, useMemo } from 'react';
 import classes from './Reflection.module.css';
 
@@ -325,6 +326,24 @@ function ReflectionMediaVariables({
   return <InlineStyles styles={baseStyles} media={media} selector={selector} />;
 }
 
+function RippleAnimation({ duration }: { duration: number }) {
+  // Keep server output static until the browser reports the motion preference.
+  const reducedMotion = useReducedMotion(true);
+  if (reducedMotion) {
+    return null;
+  }
+
+  return (
+    <animate
+      attributeName="values"
+      from="0"
+      to="360"
+      dur={`${duration}s`}
+      repeatCount="indefinite"
+    />
+  );
+}
+
 export const Reflection = factory<ReflectionFactory>((_props) => {
   const props = useProps('Reflection', defaultProps, _props);
   const {
@@ -455,15 +474,7 @@ export const Reflection = factory<ReflectionFactory>((_props) => {
                     Amplitude controls the displacement intensity via feColorMatrix values.
                   */}
                   <feColorMatrix in="noise" type="hueRotate" values="0" result="animatedNoise">
-                    {speed > 0 && (
-                      <animate
-                        attributeName="values"
-                        from="0"
-                        to="360"
-                        dur={`${dur}s`}
-                        repeatCount="indefinite"
-                      />
-                    )}
+                    {speed > 0 && <RippleAnimation duration={dur} />}
                   </feColorMatrix>
                   <feDisplacementMap
                     in="SourceGraphic"

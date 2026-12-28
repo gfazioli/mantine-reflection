@@ -101,7 +101,9 @@ You may use the `Reflection` component to reflect other components.
 
 ## Example: Complex components
 
-For complex components, you may need to disable certain components to prevent the mirrored version from functioning as a copy. In this example, we used the prop `disableChildren` for the right component. When enabled, all interactive elements in the reflection are set to `disabled` with `tabIndex={-1}`, preventing both mouse and keyboard interaction. The reflection is also marked as `aria-hidden` for screen readers.
+`Reflection` renders its children twice. Each copy has its own local state, so a counter in the reflection can still show its initial value after you click the original. To keep them in sync, store the count above `Reflection` and pass it to the child as a prop.
+
+The example on the right uses `disableChildren` to pass `disabled` and `tabIndex={-1}` to the reflected children. Components that support these props can show their disabled styles.
 
 <Demo data={demos.complexComponent} />
 
@@ -125,6 +127,6 @@ Set `shadowColor="auto"` to automatically switch the shadow color between black 
 ## Accessibility
 
 The reflection is purely decorative:
+- The reflected copy is always `inert`, so only the original controls can receive focus or clicks, even when `disableChildren` is off
 - The reflection div is marked with `aria-hidden="true"` and `role="presentation"`
-- When `disableChildren` is enabled, all interactive elements are set to `disabled` with `tabIndex={-1}`
 - The `reflectionBlur` filter is automatically disabled when the user has `prefers-reduced-motion` enabled in their OS settings

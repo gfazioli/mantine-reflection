@@ -74,6 +74,24 @@ describe('Reflection', () => {
     expect(reflection).toBeTruthy();
   });
 
+  it('keeps only the reflected controls inert', () => {
+    const { container } = render(
+      <Reflection>
+        <div>
+          <a href="#details">Details</a>
+          <button type="button">Save</button>
+          <input aria-label="Name" />
+        </div>
+      </Reflection>
+    );
+
+    for (const selector of ['a', 'button', 'input']) {
+      const [original, copy] = container.querySelectorAll(selector);
+      expect(original.closest('[inert]')).toBeNull();
+      expect(copy.closest('[inert]')).toBeTruthy();
+    }
+  });
+
   it('disableChildren sets disabled and tabIndex on nested elements', () => {
     const { container } = render(
       <Reflection disableChildren>

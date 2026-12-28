@@ -36,7 +36,7 @@ export type ReflectionCssVariables = {
 };
 
 export interface ReflectionBaseProps {
-  /** Disable the children in the reflection copy to prevent interaction */
+  /** Pass disabled and tabIndex={-1} to the reflected children to show their disabled styles */
   disableChildren?: boolean;
 
   /** The distance of the reflection from the original element, supports responsive values */
@@ -492,6 +492,7 @@ export const Reflection = factory<ReflectionFactory>((_props) => {
         <div
           {...getStyles('reflection', { style: reflectionFilterStyle })}
           aria-hidden="true"
+          inert
           role="presentation"
         >
           {reflectionContent}

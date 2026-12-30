@@ -64,6 +64,8 @@
   top: calc(100% + var(--reflection-distance, 0));
   left: 0;
   width: 100%;
+  /* The mask would cut a child wider than the component */
+  min-width: min-content;
   transform: scaleY(-1) scaleY(var(--reflection-stretch, 1));
   opacity: var(--reflection-opacity);
   pointer-events: none;

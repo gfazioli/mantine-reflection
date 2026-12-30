@@ -2,7 +2,7 @@
 
 > A Mantine component that adds a reflection effect to its children.
 
-- Version: 3.0.23
+- Version: 3.0.24
 - Install: `npm install @gfazioli/mantine-reflection`
 - Import: `import { Reflection } from '@gfazioli/mantine-reflection';`
 - Styles, required once at the root of the application, after `@mantine/core/styles.css`: `import '@gfazioli/mantine-reflection/styles.css';`
@@ -129,6 +129,14 @@ function Demo() {
 }
 ```
 
+## Around the reflection
+
+The reflection and the shadow are drawn past the box of the component and take no room in the layout: leave some below it. They show on any parent, with a background too, and they are painted over what comes next in the page when it is closer than the reflection is tall. Give that content `position: relative` to keep it on top.
+
+The component is a stacking context: a `z-index` or a `mix-blend-mode` in the children works inside it, not against the rest of the page. Render a dropdown in a portal, as Mantine does by default, to open it over what comes next.
+
+The shadow, the blur and the ripple can be wider than the content. They never make a narrow page scroll sideways.
+
 ## Components
 
 You may use the `Reflection` component to reflect other components.
@@ -148,7 +156,15 @@ function Demo() {
 
 ## Example: Complex components
 
-For complex components, you may need to disable certain components to prevent the mirrored version from functioning as a copy. In this example, we used the prop `disableChildren` for the right component. When enabled, all interactive elements in the reflection are set to `disabled` with `tabIndex={-1}`, preventing both mouse and keyboard interaction. The reflection is also marked as `aria-hidden` for screen readers.
+`Reflection` renders its children twice. Each copy has its own local state, so a counter in the reflection can still show its initial value after you click the original. To keep them in sync, store the count above `Reflection` and pass it to the child as a prop.
+
+The page treats the copy as a picture:
+
+- Nothing in it can be focused, clicked or selected, inside your own components too
+- An `id` in the children stays on the original only. Styles written for `#my-id` therefore don't reach the reflection: write them for a class
+- Once React has loaded, fields in a form are submitted and validated once, and a radio in the copy never takes the choice of the original
+
+`disableChildren` is accepted and does nothing: the copy can't be used with or without it, and it looks like the original.
 
 ```tsx
 import { Reflection } from '@gfazioli/mantine-reflection';
@@ -156,7 +172,7 @@ import { Button, Group, Input, Paper, Stack } from '@mantine/core';
 
 function Demo() {
   return (
-    <Group mt="5%" gap={120} justify="center">
+    <Group mt="5%" justify="center">
       <Reflection>
         <Paper withBorder w={230} p={16}>
           <Stack>
@@ -170,25 +186,7 @@ function Demo() {
               alt="test"
               src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-3.png"
             />
-            <Input placeholder="Click and press TAB 2 times" />
-            <Button>Cancel</Button>
-          </Stack>
-        </Paper>
-      </Reflection>
-      <Reflection disableChildren>
-        <Paper withBorder w={230} p={16}>
-          <Stack>
-            <img
-              style={{
-                borderRadius: '8px',
-                width: '100%',
-                height: 150,
-                objectFit: 'cover',
-              }}
-              alt="test"
-              src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-3.png"
-            />
-            <Input placeholder="Your name" />
+            <Input placeholder="Press TAB" />
             <Button>Cancel</Button>
           </Stack>
         </Paper>
@@ -252,9 +250,10 @@ function Demo() {
 
 The reflection is purely decorative:
 
+- The reflected copy is always `inert`, so only the original controls can receive focus or clicks
 - The reflection div is marked with `aria-hidden="true"` and `role="presentation"`
-- When `disableChildren` is enabled, all interactive elements are set to `disabled` with `tabIndex={-1}`
 - The `reflectionBlur` filter is automatically disabled when the user has `prefers-reduced-motion` enabled in their OS settings
+- With the same setting the `ripple` effect isn't drawn, and its animation doesn't run
 
 ## Props
 
@@ -263,7 +262,7 @@ The reflection is purely decorative:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `React.ReactNode` | - | Children to reflect |
-| `disableChildren` | `boolean` | `false` | Disable the children in the reflection copy to prevent interaction |
+| `disableChildren` | `boolean` | - | @deprecated The copy is always `inert`, so nothing in it can be used. The prop is accepted and does nothing. |
 | `reflectionBlur` | `StyleProp<number \| (string & {})>` | `0` | The blur of the reflection in pixels, supports responsive values. The reflection is padded to prevent blur clipping. |
 | `reflectionDistance` | `StyleProp<number \| MantineSize \| (string & {})>` | `0` | The distance of the reflection from the original element, supports responsive values |
 | `reflectionEnd` | `number` | `75` | The end of the reflection (gradient) |

@@ -19,8 +19,9 @@ import {
   useStyles,
   type MantineBreakpoint,
 } from '@mantine/core';
-import { useReducedMotion } from '@mantine/hooks';
-import React, { ReactNode, useId, useMemo } from 'react';
+import { useIsomorphicEffect, useReducedMotion } from '@mantine/hooks';
+import React, { useId, useRef } from 'react';
+import { keepSeparate } from './separate-copy';
 import classes from './Reflection.module.css';
 
 export type ReflectionStylesNames = 'root' | 'reflection';
@@ -37,7 +38,7 @@ export type ReflectionCssVariables = {
 };
 
 export interface ReflectionBaseProps {
-  /** Pass disabled and tabIndex={-1} to the reflected children to show their disabled styles */
+  /** @deprecated The copy is always `inert`, so nothing in it can be used. The prop is accepted and does nothing. */
   disableChildren?: boolean;
 
   /** The distance of the reflection from the original element, supports responsive values */
@@ -115,7 +116,6 @@ export type ReflectionFactory = Factory<{
 }>;
 
 export const defaultProps: Partial<ReflectionProps> = {
-  disableChildren: false,
   reflectionDistance: 0,
   reflectionOpacity: 0.3,
   reflectionStart: 25,
@@ -201,24 +201,6 @@ const varsResolver = createVarsResolver<ReflectionFactory>(
     };
   }
 );
-
-/** Recursively disables and removes tabIndex from all child elements */
-function setDisabledRecursive(children: ReactNode): ReactNode {
-  return React.Children.map(children, (child) => {
-    if (React.isValidElement(child)) {
-      const updatedProps = {
-        ...(child as React.ReactElement<{ disabled?: boolean; tabIndex?: number }>).props,
-        disabled: true,
-        tabIndex: -1,
-      };
-      const updatedChildren = setDisabledRecursive(
-        (child as React.ReactElement<{ children?: ReactNode }>).props.children
-      );
-      return React.cloneElement(child, updatedProps, updatedChildren);
-    }
-    return child;
-  });
-}
 
 /** Responsive CSS variables via InlineStyles + media queries (Mantine-native pattern) */
 function ReflectionMediaVariables({
@@ -370,7 +352,8 @@ export const Reflection = factory<ReflectionFactory>((_props) => {
     shadowScaleY,
     shadowSize,
 
-    disableChildren,
+    // Accepted, and kept off the DOM
+    disableChildren: _disableChildren,
 
     classNames,
     style,
@@ -404,14 +387,6 @@ export const Reflection = factory<ReflectionFactory>((_props) => {
     throw new Error('Reflection component must have exactly one child');
   }
 
-  // Memoize disabled children to avoid recursive cloning on every render
-  const reflectionContent = useMemo(() => {
-    if (!disableChildren) {
-      return children;
-    }
-    return setDisabledRecursive(children);
-  }, [children, disableChildren]);
-
   // Check if any prop is responsive (object with breakpoints)
   const isResponsive =
     (typeof reflectionDistance === 'object' && reflectionDistance !== null) ||
@@ -422,6 +397,13 @@ export const Reflection = factory<ReflectionFactory>((_props) => {
   // Unique ID for SVG filter to avoid conflicts with multiple instances
   const filterId = useId();
   const rippleFilterId = `ripple-${filterId.replace(/:/g, '')}`;
+
+  const originalRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+  useIsomorphicEffect(
+    () => keepSeparate(originalRef.current!, copyRef.current!, `reflection-${filterId}`),
+    [filterId]
+  );
 
   // Combined filter as CSS variable: blur + optional ripple SVG filter
   // When ripple is active, add extra padding to prevent displacement clipping
@@ -499,14 +481,18 @@ export const Reflection = factory<ReflectionFactory>((_props) => {
           'shadow-auto': shadowColor === 'auto' || undefined,
         }}
       >
-        <div>{children}</div>
+        <div>
+          <div ref={originalRef}>{children}</div>
+          {shadow && <span className={classes.shadow} />}
+        </div>
         <div
+          ref={copyRef}
           {...getStyles('reflection', { style: reflectionFilterStyle })}
           aria-hidden="true"
           inert
           role="presentation"
         >
-          {reflectionContent}
+          <div className={classes.copy}>{children}</div>
         </div>
       </Box>
     </>

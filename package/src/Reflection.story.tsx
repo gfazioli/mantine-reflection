@@ -6,7 +6,6 @@ export default {
   title: 'Reflection',
   args: defaultProps,
   argTypes: {
-    disableChildren: { control: { type: 'boolean' } },
     reflectionDistance: { control: { type: 'range', min: -100, max: 32, step: 1 } },
     reflectionOpacity: { control: { type: 'range', min: 0, max: 1, step: 0.1 } },
     reflectionStart: { control: { type: 'range', min: 0, max: 100, step: 1 } },
@@ -83,6 +82,27 @@ export function ComplexComponent(props: ReflectionProps) {
             <Button>Cancel</Button>
           </Stack>
         </Paper>
+      </Reflection>
+    </Center>
+  );
+}
+
+/** At 360px of window: `document.documentElement.scrollWidth` stays 360. */
+export function NarrowPage(props: ReflectionProps) {
+  return (
+    <Center>
+      <Reflection {...props} ripple rippleStrength={40}>
+        <Paper bg="teal" w={330} h={160} />
+      </Reflection>
+    </Center>
+  );
+}
+
+export function OnABackground(props: ReflectionProps) {
+  return (
+    <Center bg="gray.4" p={40} pb={200}>
+      <Reflection {...props}>
+        <Paper bg="teal" w={200} h={120} />
       </Reflection>
     </Center>
   );

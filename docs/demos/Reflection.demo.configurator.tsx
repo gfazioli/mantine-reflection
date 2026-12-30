@@ -35,12 +35,6 @@ export const configurator: MantineDemo = {
   centered: true,
   controls: [
     {
-      prop: 'disableChildren',
-      type: 'boolean',
-      initialValue: false,
-      libraryValue: false,
-    },
-    {
       prop: 'ripple',
       type: 'boolean',
       initialValue: false,

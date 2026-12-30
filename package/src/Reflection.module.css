@@ -2,19 +2,30 @@
   position: relative;
   display: inline-block;
 
+  /* The copy and the shadow stay behind the original, never behind the background of a parent */
+  isolation: isolate;
+
   & > *:first-child {
     position: relative;
   }
 
-  /* Shadow via pseudo-element on first child */
   &[data-shadow] {
-    & > *:first-child::after {
-      content: '';
+    /* `contain: layout` keeps the shadow, wider than the original, out of the page's scroll width */
+    & > *:first-child > .shadow {
+      contain: layout;
       position: absolute;
       bottom: var(--shadow-offset, 0);
       left: 0;
       width: 100%;
       height: var(--shadow-size, 10);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    & > *:first-child > .shadow::after {
+      content: '';
+      position: absolute;
+      inset: 0;
       background: radial-gradient(
         ellipse at center,
         var(--shadow-color, black) 0%,
@@ -23,19 +34,18 @@
       transform: scaleX(var(--shadow-scale-x, 1.1)) scaleY(var(--shadow-scale-y, 1));
       opacity: var(--shadow-opacity);
       filter: blur(var(--shadow-blur));
-      z-index: -1;
     }
   }
 
   /* Auto shadow color: black in light mode, white in dark mode */
   &[data-shadow-auto] {
-    & > *:first-child::after {
+    & > *:first-child > .shadow {
       --shadow-color: light-dark(rgba(0, 0, 0, 0.8), rgba(255, 255, 255, 0.5));
     }
   }
 }
 
-/* Outer container: handles fade gradient mask + positioning */
+/* Where the copy is: its box is the original's, moved, flipped and stretched */
 .reflection {
   --reflection-distance-xs: rem(18px);
   --reflection-distance-sm: rem(22px);
@@ -43,46 +53,51 @@
   --reflection-distance-lg: rem(34px);
   --reflection-distance-xl: rem(44px);
 
+  /* What .copy paints past this box never widens the page's scroll area */
+  contain: layout;
   position: absolute;
   top: calc(100% + var(--reflection-distance, 0));
   left: 0;
   transform: scaleY(-1) scaleY(var(--reflection-stretch, 1));
   opacity: var(--reflection-opacity);
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent var(--reflection-start),
-    black var(--reflection-end)
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent var(--reflection-start),
-    black var(--reflection-end)
-  );
   pointer-events: none;
   z-index: -2;
 
-  /*
-   * Apply blur + ripple filter via CSS variable.
-   * When ripple is enabled, --reflection-filter includes both blur and SVG filter URL.
-   * When only blur, it only includes the blur.
-   * This avoids inline style overriding the mask-image.
-   */
-  filter: var(--reflection-filter, blur(var(--reflection-blur)));
+  & > .copy {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent var(--reflection-start),
+      black var(--reflection-end)
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent var(--reflection-start),
+      black var(--reflection-end)
+    );
 
-  /*
-   * Padding prevents both blur and ripple displacement clipping.
-   * --reflection-blur-padding compensates for blur radius.
-   * --reflection-ripple-padding compensates for displacement map overflow.
-   * Negative margin offsets the padding so layout stays correct.
-   */
-  overflow: visible;
-  padding: calc(var(--reflection-blur-padding, 0px) + var(--reflection-ripple-padding, 0px));
-  margin: calc(-1 * (var(--reflection-blur-padding, 0px) + var(--reflection-ripple-padding, 0px)));
+    /*
+     * Apply blur + ripple filter via CSS variable.
+     * When ripple is enabled, --reflection-filter includes both blur and SVG filter URL.
+     * When only blur, it only includes the blur.
+     */
+    filter: var(--reflection-filter, blur(var(--reflection-blur)));
+
+    /*
+     * The mask cuts at the box, so the box is larger than the copy and the negative margin puts
+     * it back in place.
+     * --reflection-blur-padding makes room for the blur radius.
+     * --reflection-ripple-padding makes room for the ripple's displacement.
+     */
+    padding: calc(var(--reflection-blur-padding, 0px) + var(--reflection-ripple-padding, 0px));
+    margin: calc(
+      -1 * (var(--reflection-blur-padding, 0px) + var(--reflection-ripple-padding, 0px))
+    );
+  }
 }
 
 /* Reduced motion: disable blur and ripple */
 @media (prefers-reduced-motion: reduce) {
-  .reflection {
+  .reflection > .copy {
     filter: none !important;
   }
 }

@@ -57,14 +57,17 @@ Responsive values are resolved via a `ReflectionMediaVariables` component using 
 ### Blur without edge clipping
 The reflection uses `padding` + negative `margin` to compensate for `filter: blur()` edge clipping. The padding size is `blur radius + 2px` safety margin, set via `--reflection-blur-padding`.
 
+### Nothing widens the page
+The shadow is an element with `contain: layout` whose `::after` is scaled, and the box with the padding (`.copy`) is inside `.reflection`, which has `contain: layout` too: what they paint outside is not scrollable. Check it in the story `NarrowPage` at 360px: `document.documentElement.scrollWidth` must be 360, in the three engines. jsdom has no layout, so no test covers it.
+
 ### Dark mode shadow
 `shadowColor="auto"` uses CSS `light-dark()` to switch between black (light) and white (dark) shadow colors.
 
 ### Accessibility
 - Reflection div: `aria-hidden="true"`, `role="presentation"`
-- `disableChildren`: sets `disabled: true` + `tabIndex: -1` recursively
+- The copy is always `inert`; `disableChildren` is accepted and does nothing
+- `separate-copy.ts`: an `id` of the original is taken off the copy, and the fields of the copy belong to an empty form of their own (no double submit, no shared radio group). A `MutationObserver` keeps it so, because React writes the attributes of new elements again
 - `@media (prefers-reduced-motion: reduce)`: disables blur filter and animation
-- Memoized recursive cloning via `useMemo`
 
 ### CSS custom properties
 - **Root**: `--shadow-offset`, `--shadow-opacity`, `--shadow-blur`, `--shadow-color`, `--shadow-scale-x`, `--shadow-scale-y`, `--shadow-size`

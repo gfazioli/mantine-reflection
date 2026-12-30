@@ -97,6 +97,8 @@ Each prop also accepts a static value as before — responsive objects are entir
 
 The reflection and the shadow are drawn past the box of the component and take no room in the layout: leave some below it. They show on any parent, with a background too, and they are painted over what comes next in the page when it is closer than the reflection is tall. Give that content `position: relative` to keep it on top.
 
+The component is a stacking context: a `z-index` or a `mix-blend-mode` in the children works inside it, not against the rest of the page. Render a dropdown in a portal, as Mantine does by default, to open it over what comes next.
+
 The shadow, the blur and the ripple can be wider than the content. They never make a narrow page scroll sideways.
 
 ## Components
@@ -113,7 +115,7 @@ The page treats the copy as a picture:
 
 - Nothing in it can be focused, clicked or selected, inside your own components too
 - An `id` in the children stays on the original only. Styles written for `#my-id` therefore don't reach the reflection: write them for a class
-- Fields in a form are submitted and validated once, and a radio in the copy never takes the choice of the original
+- Once React has loaded, fields in a form are submitted and validated once, and a radio in the copy never takes the choice of the original
 
 `disableChildren` is accepted and does nothing: the copy can't be used with or without it, and it looks like the original.
 

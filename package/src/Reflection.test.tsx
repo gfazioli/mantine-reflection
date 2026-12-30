@@ -318,6 +318,17 @@ describe('Reflection', () => {
     }
   });
 
+  it('places the reflection from the original, not from a root the parent can stretch', () => {
+    const { container } = render(
+      <Reflection>
+        <p className="content">Text</p>
+      </Reflection>
+    );
+    const copy = container.querySelector('[inert]');
+    const original = container.querySelector('.content')?.parentElement;
+    expect(copy?.parentElement).toBe(original?.parentElement);
+  });
+
   it('forwards ref', () => {
     const ref = React.createRef<HTMLDivElement>();
     render(

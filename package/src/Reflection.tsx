@@ -484,15 +484,16 @@ export const Reflection = factory<ReflectionFactory>((_props) => {
         <div>
           <div ref={originalRef}>{children}</div>
           {shadow && <span className={classes.shadow} />}
-        </div>
-        <div
-          ref={copyRef}
-          {...getStyles('reflection', { style: reflectionFilterStyle })}
-          aria-hidden="true"
-          inert
-          role="presentation"
-        >
-          <div className={classes.copy}>{children}</div>
+          {/* Here and not in the root, which a flex or grid parent can stretch */}
+          <div
+            ref={copyRef}
+            {...getStyles('reflection', { style: reflectionFilterStyle })}
+            aria-hidden="true"
+            inert
+            role="presentation"
+          >
+            <div className={classes.copy}>{children}</div>
+          </div>
         </div>
       </Box>
     </>

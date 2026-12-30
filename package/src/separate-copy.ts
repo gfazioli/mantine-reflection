@@ -1,10 +1,13 @@
 /** What a form owns, so what it submits and validates. */
 const FIELDS = 'button, fieldset, input, object, output, select, textarea';
 
-/** A group has one choice: the last radio drawn as checked, the copy's, took it from the original. */
-function restoreRadios(original: HTMLElement) {
+/**
+ * A group has one choice: the last radio drawn as checked, the copy's, took it from the original.
+ * Only for the groups just separated, since a choice can also be cleared on purpose.
+ */
+function restoreRadios(original: HTMLElement, names: Set<string | null>) {
   original.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((radio) => {
-    if (!radio.defaultChecked || radio.checked) {
+    if (!names.has(radio.getAttribute('name')) || !radio.defaultChecked || radio.checked) {
       return;
     }
     const checked = (radio.getRootNode() as ParentNode).querySelectorAll<HTMLInputElement>(
@@ -16,16 +19,19 @@ function restoreRadios(original: HTMLElement) {
   });
 }
 
+/** Takes the ids of the original off the copy, and the labels that would name its fields twice. */
 function takeSharedIds(original: HTMLElement, copy: HTMLElement) {
-  const copies = copy.querySelectorAll('[id]');
+  const copies = copy.querySelectorAll('[id], label[for]');
   if (copies.length === 0) {
     return;
   }
   const ids = new Set(Array.from(original.querySelectorAll('[id]'), (node) => node.id));
   copies.forEach((node) => {
-    if (ids.has(node.id)) {
-      node.removeAttribute('id');
-    }
+    ['id', 'for'].forEach((name) => {
+      if (ids.has(node.getAttribute(name) ?? '')) {
+        node.removeAttribute(name);
+      }
+    });
   });
 }
 
@@ -56,13 +62,15 @@ function separate(original: HTMLElement, copy: HTMLElement, form: HTMLFormElemen
       copy.after(form);
     }
     fields.forEach((field) => field.setAttribute('form', form.id));
-    restoreRadios(original);
+    restoreRadios(original, new Set(fields.map((field) => field.getAttribute('name'))));
   }
 }
 
 /** Keeps the copy separate from the original while both of them change. Returns the cleanup. */
 export function keepSeparate(original: HTMLElement, copy: HTMLElement, id: string) {
-  const form = copy.ownerDocument.createElement('form');
+  // React runs an effect again on the same nodes, in StrictMode and when a hidden tab is back
+  const next = copy.nextElementSibling;
+  const form = next?.id === id ? (next as HTMLFormElement) : document.createElement('form');
   form.id = id;
   form.hidden = true;
   separate(original, copy, form);
@@ -79,10 +87,12 @@ export function keepSeparate(original: HTMLElement, copy: HTMLElement, id: strin
       observer.takeRecords();
     }
   });
-  observer.observe(copy, { attributeFilter: ['form', 'id'], childList: true, subtree: true });
+  observer.observe(copy, {
+    attributeFilter: ['for', 'form', 'id'],
+    childList: true,
+    subtree: true,
+  });
 
-  return () => {
-    observer.disconnect();
-    form.remove();
-  };
+  // The form stays, since the fields still name it: it goes away with the component
+  return () => observer.disconnect();
 }

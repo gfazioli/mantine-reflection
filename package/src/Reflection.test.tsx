@@ -128,6 +128,7 @@ describe('Reflection', () => {
     const { container, rerender, getByLabelText } = render(<Content />);
     expect(container.querySelectorAll('#name')).toHaveLength(1);
     expect(getByLabelText('Name').closest('[inert]')).toBeNull();
+    expect(container.querySelector<HTMLInputElement>('#name')?.labels).toHaveLength(1);
 
     rerender(<Content late />);
     await waitFor(() => expect(container.querySelectorAll('#offers')).toHaveLength(1));
@@ -247,6 +248,70 @@ describe('Reflection', () => {
       target.remove();
     }
   );
+
+  // React cleans the effects up and runs them again, on the same nodes, in both cases
+  describe('when the effects run twice', () => {
+    const Sizes = () => (
+      <Reflection>
+        <div>
+          <input type="radio" name="size" value="s" />
+          <input type="radio" name="size" value="m" defaultChecked />
+        </div>
+      </Reflection>
+    );
+    const read = (container: HTMLElement) => {
+      const [small, medium, copy] = Array.from(
+        container.querySelectorAll<HTMLInputElement>('input')
+      );
+      expect(container.querySelectorAll('form')).toHaveLength(1);
+      expect(copy.form).toBe(container.querySelector('form'));
+      return [small.checked, medium.checked];
+    };
+
+    it('keeps the choice of the original in StrictMode', () => {
+      const { container } = renderInto(
+        <React.StrictMode>
+          <MantineProvider>
+            <Sizes />
+          </MantineProvider>
+        </React.StrictMode>
+      );
+      expect(read(container)).toEqual([false, true]);
+    });
+
+    it('keeps the choice of the original in a tab that is hidden and shown', () => {
+      const Tab = ({ mode }: { mode: 'hidden' | 'visible' }) => (
+        <MantineProvider>
+          <React.Activity mode={mode}>
+            <Sizes />
+          </React.Activity>
+        </MantineProvider>
+      );
+      const { container, rerender } = renderInto(<Tab mode="visible" />);
+      fireEvent.click(container.querySelector('input')!);
+      rerender(<Tab mode="hidden" />);
+      rerender(<Tab mode="visible" />);
+      expect(read(container)).toEqual([true, false]);
+    });
+  });
+
+  it('leaves a cleared radio group cleared when a field appears', async () => {
+    const Content = ({ value, late }: { value: string | null; late?: boolean }) => (
+      <Reflection>
+        <div>
+          <input type="radio" name="size" checked={value === 'm'} onChange={() => {}} />
+          {late && <input name="late" />}
+        </div>
+      </Reflection>
+    );
+    const { container, rerender } = render(<Content value="m" />);
+    rerender(<Content value={null} />);
+    rerender(<Content value={null} late />);
+    await waitFor(() =>
+      expect(container.querySelectorAll('[name="late"]')[1]).toHaveAttribute('form')
+    );
+    expect(container.querySelector('input')?.checked).toBe(false);
+  });
 
   it('forwards ref', () => {
     const ref = React.createRef<HTMLDivElement>();

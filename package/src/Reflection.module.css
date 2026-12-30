@@ -62,6 +62,8 @@
   z-index: -2;
 
   & > .copy {
+    /* Holds the margins of the children, so the mask covers them too */
+    display: flow-root;
     -webkit-mask-image: linear-gradient(
       to bottom,
       transparent var(--reflection-start),

@@ -1,5 +1,6 @@
 import { render } from '@mantine-tests/core';
-import { act, fireEvent, waitFor } from '@testing-library/react';
+import { MantineProvider } from '@mantine/core';
+import { act, fireEvent, render as renderInto, waitFor } from '@testing-library/react';
 import React from 'react';
 import { Reflection } from './Reflection';
 
@@ -211,28 +212,39 @@ describe('Reflection', () => {
     expect(document.querySelector('form')).toBeNull();
   });
 
-  it('settles with a Reflection inside another', async () => {
-    const { container } = render(
-      <form>
-        <Reflection>
-          <div>
+  it.each([true, false])(
+    'settles with a Reflection inside another, in the page: %s',
+    async (page) => {
+      const target = document.createElement('div');
+      if (page) {
+        document.body.append(target);
+      }
+      const { container } = renderInto(
+        <MantineProvider>
+          <form>
             <Reflection>
-              <input id="q" name="q" defaultValue="1" />
+              <div>
+                <Reflection>
+                  <input id="q" name="q" defaultValue="1" />
+                </Reflection>
+              </div>
             </Reflection>
-          </div>
-        </Reflection>
-      </form>
-    );
-    expect(container.querySelectorAll('#q')).toHaveLength(1);
-    expect(Array.from(new FormData(container.querySelector('form')!).keys())).toEqual(['q']);
+          </form>
+        </MantineProvider>,
+        { container: target }
+      );
+      expect(container.querySelectorAll('#q')).toHaveLength(1);
+      expect(Array.from(new FormData(container.querySelector('form')!).keys())).toEqual(['q']);
 
-    let changes = 0;
-    const observer = new MutationObserver((records) => (changes += records.length));
-    observer.observe(container, { attributes: true, childList: true, subtree: true });
-    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
-    observer.disconnect();
-    expect(changes).toBe(0);
-  });
+      let changes = 0;
+      const observer = new MutationObserver((records) => (changes += records.length));
+      observer.observe(container, { attributes: true, childList: true, subtree: true });
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      observer.disconnect();
+      expect(changes).toBe(0);
+      target.remove();
+    }
+  );
 
   it('forwards ref', () => {
     const ref = React.createRef<HTMLDivElement>();

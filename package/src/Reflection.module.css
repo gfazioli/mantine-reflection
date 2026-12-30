@@ -9,32 +9,30 @@
     position: relative;
   }
 
-  &[data-shadow] {
-    /* `contain: layout` keeps the shadow, wider than the original, out of the page's scroll width */
-    & > *:first-child > .shadow {
-      contain: layout;
-      position: absolute;
-      bottom: var(--shadow-offset, 0);
-      left: 0;
-      width: 100%;
-      height: var(--shadow-size, 10);
-      pointer-events: none;
-      z-index: -1;
-    }
+  /* `contain: layout` keeps the shadow, wider than the original, out of the page's scroll width */
+  & > *:first-child > .shadow {
+    contain: layout;
+    position: absolute;
+    bottom: var(--shadow-offset, 0);
+    left: 0;
+    width: 100%;
+    height: var(--shadow-size, 10);
+    pointer-events: none;
+    z-index: -1;
+  }
 
-    & > *:first-child > .shadow::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(
-        ellipse at center,
-        var(--shadow-color, black) 0%,
-        rgba(0, 0, 0, 0) 70%
-      );
-      transform: scaleX(var(--shadow-scale-x, 1.1)) scaleY(var(--shadow-scale-y, 1));
-      opacity: var(--shadow-opacity);
-      filter: blur(var(--shadow-blur));
-    }
+  & > *:first-child > .shadow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at center,
+      var(--shadow-color, black) 0%,
+      rgba(0, 0, 0, 0) 70%
+    );
+    transform: scaleX(var(--shadow-scale-x, 1.1)) scaleY(var(--shadow-scale-y, 1));
+    opacity: var(--shadow-opacity);
+    filter: blur(var(--shadow-blur));
   }
 
   /* Auto shadow color: black in light mode, white in dark mode */
@@ -88,10 +86,12 @@
      * --reflection-blur-padding makes room for the blur radius.
      * --reflection-ripple-padding makes room for the ripple's displacement.
      */
-    padding: calc(var(--reflection-blur-padding, 0px) + var(--reflection-ripple-padding, 0px));
-    margin: calc(
-      -1 * (var(--reflection-blur-padding, 0px) + var(--reflection-ripple-padding, 0px))
+    --reflection-bleed: calc(
+      var(--reflection-blur-padding, 0px) + var(--reflection-ripple-padding, 0px)
     );
+
+    padding: var(--reflection-bleed);
+    margin: calc(-1 * var(--reflection-bleed));
   }
 }
 

@@ -1,20 +1,45 @@
 /** What a form owns, so what it submits and validates. */
 const FIELDS = 'button, fieldset, input, object, output, select, textarea';
 
-type Field = HTMLInputElement;
-
 /** A group has one choice: the last radio drawn as checked, the copy's, took it from the original. */
 function restoreRadios(original: HTMLElement) {
-  const radios = Array.from(original.querySelectorAll<Field>('input[type="radio"]'));
-  radios
-    .filter((radio) => radio.defaultChecked && !radio.checked)
-    .forEach((radio) => {
-      const group = radio.getRootNode() as ParentNode;
-      const taken = Array.from(group.querySelectorAll<Field>('input[type="radio"]:checked')).some(
-        (other) => other.name === radio.name && other.form === radio.form
-      );
-      radio.checked = !taken;
-    });
+  original.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((radio) => {
+    if (!radio.defaultChecked || radio.checked) {
+      return;
+    }
+    const checked = (radio.getRootNode() as ParentNode).querySelectorAll<HTMLInputElement>(
+      'input[type="radio"]:checked'
+    );
+    radio.checked = !Array.from(checked).some(
+      (other) => other.name === radio.name && other.form === radio.form
+    );
+  });
+}
+
+function takeSharedIds(original: HTMLElement, copy: HTMLElement) {
+  const copies = copy.querySelectorAll('[id]');
+  if (copies.length === 0) {
+    return;
+  }
+  const ids = new Set(Array.from(original.querySelectorAll('[id]'), (node) => node.id));
+  copies.forEach((node) => {
+    if (ids.has(node.id)) {
+      node.removeAttribute('id');
+    }
+  });
+}
+
+/** Read from the markup and not from `field.form`, which is empty outside the document. */
+function sharedFields(copy: HTMLElement, form: HTMLFormElement) {
+  const forms = new Set(Array.from(copy.querySelectorAll('form'), (node) => node.id));
+  return Array.from(copy.querySelectorAll(FIELDS)).filter((field) => {
+    const id = field.getAttribute('form');
+    if (id !== null) {
+      // A Reflection inside the copy has given its fields a form in there
+      return id === '' || (id !== form.id && !forms.has(id));
+    }
+    return !copy.contains(field.closest('form'));
+  });
 }
 
 /**
@@ -23,22 +48,14 @@ function restoreRadios(original: HTMLElement) {
  * submit or validate them and a radio of the copy never takes the choice of the original.
  */
 function separate(original: HTMLElement, copy: HTMLElement, form: HTMLFormElement) {
-  const ids = new Set(Array.from(original.querySelectorAll('[id]'), (node) => node.id));
-  copy.querySelectorAll('[id]').forEach((node) => {
-    if (ids.has(node.id)) {
-      node.removeAttribute('id');
-    }
-  });
+  takeSharedIds(original, copy);
 
-  // A Reflection inside the copy has already given its fields a form in there
-  const shared = Array.from(copy.querySelectorAll<Field>(FIELDS)).filter(
-    (field) => field.form !== form && !(field.form && copy.contains(field.form))
-  );
-  if (shared.length > 0) {
-    if (!form.isConnected) {
+  const fields = sharedFields(copy, form);
+  if (fields.length > 0) {
+    if (!form.parentNode) {
       copy.after(form);
     }
-    shared.forEach((field) => field.setAttribute('form', form.id));
+    fields.forEach((field) => field.setAttribute('form', form.id));
     restoreRadios(original);
   }
 }
@@ -48,9 +65,20 @@ export function keepSeparate(original: HTMLElement, copy: HTMLElement, id: strin
   const form = copy.ownerDocument.createElement('form');
   form.id = id;
   form.hidden = true;
-
-  const observer = new MutationObserver(() => separate(original, copy, form));
   separate(original, copy, form);
+
+  const observer = new MutationObserver((records) => {
+    // Not for a text that changes, which can happen on every frame
+    const matters = records.some(
+      ({ type, addedNodes }) =>
+        type === 'attributes' || Array.from(addedNodes).some((node) => node instanceof Element)
+    );
+    if (matters) {
+      separate(original, copy, form);
+      // Its own changes ask for nothing more
+      observer.takeRecords();
+    }
+  });
   observer.observe(copy, { attributeFilter: ['form', 'id'], childList: true, subtree: true });
 
   return () => {

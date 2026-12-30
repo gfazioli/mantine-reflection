@@ -1,5 +1,5 @@
 import { render } from '@mantine-tests/core';
-import { act } from '@testing-library/react';
+import { act, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { Reflection } from './Reflection';
 
@@ -93,19 +93,145 @@ describe('Reflection', () => {
     }
   });
 
-  it('disableChildren sets disabled and tabIndex on nested elements', () => {
+  it('keeps the look of the copy with disableChildren, and nothing in it can be used', () => {
+    const Actions = () => (
+      <div>
+        <a href="#details">Details</a>
+        <button type="button">Save</button>
+      </div>
+    );
     const { container } = render(
       <Reflection disableChildren>
+        <Actions />
+      </Reflection>
+    );
+    const [original, copy] = container.querySelectorAll('button');
+    expect(copy.outerHTML).toBe(original.outerHTML.replace('>', ` form="${copy.form?.id}">`));
+    expect(copy.closest('[inert]')).toBeTruthy();
+    expect(container.querySelectorAll('a')[1].closest('[inert]')).toBeTruthy();
+    expect(container.querySelector('[disablechildren]')).toBeNull();
+  });
+
+  it('leaves each id on the original only, whenever it appears', async () => {
+    const Content = ({ late }: { late?: boolean }) => (
+      <Reflection>
         <div>
-          <button type="button">Click me</button>
+          <label htmlFor="name">Name</label>
+          <input id="name" />
+          {late && <h2 id="offers">Offers</h2>}
         </div>
       </Reflection>
     );
-    // The reflection copy should have disabled buttons
-    const reflection = container.querySelector('[aria-hidden="true"]');
-    const button = reflection?.querySelector('button');
-    expect(button?.disabled).toBe(true);
-    expect(button?.tabIndex).toBe(-1);
+    const { container, rerender, getByLabelText } = render(<Content />);
+    expect(container.querySelectorAll('#name')).toHaveLength(1);
+    expect(getByLabelText('Name').closest('[inert]')).toBeNull();
+
+    rerender(<Content late />);
+    await waitFor(() => expect(container.querySelectorAll('#offers')).toHaveLength(1));
+    expect(container.querySelector('#offers')?.closest('[inert]')).toBeNull();
+    expect(container.querySelectorAll('h2')).toHaveLength(2);
+  });
+
+  it('keeps an id that only the copy has', () => {
+    const Field = () => {
+      const id = React.useId();
+      return <input id={id} />;
+    };
+    const { container } = render(
+      <Reflection>
+        <Field />
+      </Reflection>
+    );
+    expect(container.querySelectorAll('input[id]')).toHaveLength(2);
+  });
+
+  it('submits and validates the original fields only', () => {
+    const { container } = render(
+      <form>
+        <Reflection>
+          <div>
+            <input name="email" required defaultValue="a@b.it" />
+            <textarea name="note" defaultValue="Hi" />
+          </div>
+        </Reflection>
+      </form>
+    );
+    const form = container.querySelector('form')!;
+    expect(Array.from(new FormData(form).entries())).toEqual([
+      ['email', 'a@b.it'],
+      ['note', 'Hi'],
+    ]);
+    const [original, copy] = container.querySelectorAll('input');
+    expect(original.form).toBe(form);
+    copy.value = '';
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  it.each([true, false])('leaves the choice to the original radio, in a form: %s', (inForm) => {
+    const Wrapper = inForm ? 'form' : 'div';
+    const { container } = render(
+      <Wrapper>
+        <Reflection>
+          <div>
+            <input type="radio" name="size" value="s" />
+            <input type="radio" name="size" value="m" defaultChecked />
+          </div>
+        </Reflection>
+      </Wrapper>
+    );
+    // A group is a name in a form. jsdom looks at the ancestors instead, so the forms are compared
+    const [small, medium, , copy] = Array.from(
+      container.querySelectorAll<HTMLInputElement>('input')
+    );
+    expect(copy.form).not.toBe(medium.form);
+    expect(medium.checked).toBe(true);
+    fireEvent.click(small);
+    expect([small.checked, medium.checked]).toEqual([true, false]);
+  });
+
+  it('adds a form for the copy only when it has fields, and takes it away', () => {
+    const App = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
+    const { container, rerender } = render(
+      <App>
+        <Reflection>
+          <p>Text</p>
+        </Reflection>
+      </App>
+    );
+    expect(container.querySelector('form')).toBeNull();
+    rerender(
+      <App>
+        <Reflection key="fields">
+          <input />
+        </Reflection>
+      </App>
+    );
+    expect(container.querySelectorAll('form[hidden]')).toHaveLength(1);
+    rerender(<App />);
+    expect(document.querySelector('form')).toBeNull();
+  });
+
+  it('settles with a Reflection inside another', async () => {
+    const { container } = render(
+      <form>
+        <Reflection>
+          <div>
+            <Reflection>
+              <input id="q" name="q" defaultValue="1" />
+            </Reflection>
+          </div>
+        </Reflection>
+      </form>
+    );
+    expect(container.querySelectorAll('#q')).toHaveLength(1);
+    expect(Array.from(new FormData(container.querySelector('form')!).keys())).toEqual(['q']);
+
+    let changes = 0;
+    const observer = new MutationObserver((records) => (changes += records.length));
+    observer.observe(container, { attributes: true, childList: true, subtree: true });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    observer.disconnect();
+    expect(changes).toBe(0);
   });
 
   it('forwards ref', () => {

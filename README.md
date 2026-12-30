@@ -41,7 +41,7 @@ It requires **Mantine 9.x** and **React 19**.
 - 📱 **Responsive**: `reflectionDistance`, `reflectionOpacity`, `reflectionBlur`, and `shadowSize` support Mantine breakpoint objects via CSS media queries (no React re-renders)
 - 🌊 **Water ripple effect**: Animated water distortion via SVG filters (`ripple`, `rippleStrength`, `rippleFrequency`, `rippleSpeed`, `rippleOctaves`, `rippleSeed`)
 - 🔍 **Blur without clipping**: `reflectionBlur` automatically adds padding to prevent edge artifacts
-- 🔒 **Disable children**: Use `disableChildren` to show disabled styles in the reflected copy
+- 🔒 **A picture, not a second page**: the copy can't be used, repeats no `id` and is left out of your forms
 - ♿ **Accessible**: The reflection is always `inert` and `aria-hidden` and respects `prefers-reduced-motion`
 - 🎨 **Styles API**: Full Mantine Styles API support
 - 📦 **TypeScript**: Full type safety out of the box

@@ -93,6 +93,12 @@ Each prop also accepts a static value as before — responsive objects are entir
 
 <Demo data={demos.responsive} />
 
+## Around the reflection
+
+The reflection and the shadow are drawn past the box of the component and take no room in the layout: leave some below it. They show on any parent, with a background too, and they are painted over what comes next in the page when it is closer than the reflection is tall. Give that content `position: relative` to keep it on top.
+
+The shadow, the blur and the ripple can be wider than the content. They never make a narrow page scroll sideways.
+
 ## Components
 
 You may use the `Reflection` component to reflect other components.
@@ -103,7 +109,13 @@ You may use the `Reflection` component to reflect other components.
 
 `Reflection` renders its children twice. Each copy has its own local state, so a counter in the reflection can still show its initial value after you click the original. To keep them in sync, store the count above `Reflection` and pass it to the child as a prop.
 
-The example on the right uses `disableChildren` to pass `disabled` and `tabIndex={-1}` to the reflected children. Components that support these props can show their disabled styles.
+The page treats the copy as a picture:
+
+- Nothing in it can be focused, clicked or selected, inside your own components too
+- An `id` in the children stays on the original only. Styles written for `#my-id` therefore don't reach the reflection: write them for a class
+- Fields in a form are submitted and validated once, and a radio in the copy never takes the choice of the original
+
+`disableChildren` is accepted and does nothing: the copy can't be used with or without it, and it looks like the original.
 
 <Demo data={demos.complexComponent} />
 
@@ -127,7 +139,7 @@ Set `shadowColor="auto"` to automatically switch the shadow color between black 
 ## Accessibility
 
 The reflection is purely decorative:
-- The reflected copy is always `inert`, so only the original controls can receive focus or clicks, even when `disableChildren` is off
+- The reflected copy is always `inert`, so only the original controls can receive focus or clicks
 - The reflection div is marked with `aria-hidden="true"` and `role="presentation"`
 - The `reflectionBlur` filter is automatically disabled when the user has `prefers-reduced-motion` enabled in their OS settings
 - The same setting stops the `ripple` animation. Turn reduced motion off to resume the effect when `rippleSpeed` is greater than zero.

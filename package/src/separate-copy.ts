@@ -3,11 +3,16 @@ const FIELDS = 'button, fieldset, input, object, output, select, textarea';
 
 /**
  * A group has one choice: the last radio drawn as checked, the copy's, took it from the original.
- * Only for the groups just separated, since a choice can also be cleared on purpose.
+ * Only a checked radio can do that: with none, the group was cleared on purpose.
  */
-function restoreRadios(original: HTMLElement, names: Set<string | null>) {
+function restoreRadios(original: HTMLElement, fields: Element[]) {
+  const names = new Set(
+    (fields as HTMLInputElement[])
+      .filter((field) => field.type === 'radio' && field.checked && field.name)
+      .map((field) => field.name)
+  );
   original.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((radio) => {
-    if (!names.has(radio.getAttribute('name')) || !radio.defaultChecked || radio.checked) {
+    if (!names.has(radio.name) || !radio.defaultChecked || radio.checked) {
       return;
     }
     const checked = (radio.getRootNode() as ParentNode).querySelectorAll<HTMLInputElement>(
@@ -62,7 +67,7 @@ function separate(original: HTMLElement, copy: HTMLElement, form: HTMLFormElemen
       copy.after(form);
     }
     fields.forEach((field) => field.setAttribute('form', form.id));
-    restoreRadios(original, new Set(fields.map((field) => field.getAttribute('name'))));
+    restoreRadios(original, fields);
   }
 }
 

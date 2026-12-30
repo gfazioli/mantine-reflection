@@ -295,22 +295,27 @@ describe('Reflection', () => {
     });
   });
 
-  it('leaves a cleared radio group cleared when a field appears', async () => {
-    const Content = ({ value, late }: { value: string | null; late?: boolean }) => (
-      <Reflection>
-        <div>
-          <input type="radio" name="size" checked={value === 'm'} onChange={() => {}} />
-          {late && <input name="late" />}
-        </div>
-      </Reflection>
-    );
-    const { container, rerender } = render(<Content value="m" />);
-    rerender(<Content value={null} />);
-    rerender(<Content value={null} late />);
-    await waitFor(() =>
-      expect(container.querySelectorAll('[name="late"]')[1]).toHaveAttribute('form')
-    );
-    expect(container.querySelector('input')?.checked).toBe(false);
+  it.each([
+    ['a field', <input key="late" className="late" name="late" />],
+    ['an option of the same group', <input key="late" className="late" type="radio" name="size" />],
+  ])('leaves a cleared radio cleared when %s appears', async (_, late) => {
+    for (const name of ['size', undefined]) {
+      const Content = ({ value, more }: { value: string | null; more?: boolean }) => (
+        <Reflection>
+          <div>
+            <input type="radio" name={name} checked={value === 'm'} onChange={() => {}} />
+            {more && late}
+          </div>
+        </Reflection>
+      );
+      const { container, rerender, unmount } = render(<Content value="m" />);
+      expect(container.querySelector('input')?.checked).toBe(true);
+      rerender(<Content value={null} />);
+      rerender(<Content value={null} more />);
+      await waitFor(() => expect(container.querySelectorAll('.late')[1]).toHaveAttribute('form'));
+      expect(container.querySelector('input')?.checked).toBe(false);
+      unmount();
+    }
   });
 
   it('forwards ref', () => {

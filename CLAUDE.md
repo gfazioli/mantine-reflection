@@ -60,6 +60,8 @@ The reflection uses `padding` + negative `margin` to compensate for `filter: blu
 ### Nothing widens the page
 The shadow is an element with `contain: layout` whose `::after` is scaled, and the box with the padding (`.copy`) is inside `.reflection`, which has `contain: layout` too: what they paint outside is not scrollable. Check it in the story `NarrowPage` at 360px: `document.documentElement.scrollWidth` must be 360, in the three engines. jsdom has no layout, so no test covers it.
 
+jsdom doesn't group radio buttons as a browser does either: after a change to `restoreRadios`, check in the three engines that a default choice inside a `Reflection` is still chosen at mount, in StrictMode and in a tab that was hidden and is back.
+
 ### Dark mode shadow
 `shadowColor="auto"` uses CSS `light-dark()` to switch between black (light) and white (dark) shadow colors.
 

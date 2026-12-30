@@ -5,12 +5,19 @@
   /* The copy and the shadow stay behind the original, never behind the background of a parent */
   isolation: isolate;
 
+  /* The original with its margins: the copy starts where it ends */
   & > *:first-child {
+    position: relative;
+    display: flow-root;
+  }
+
+  /* The original without its margins: the shadow is at its bottom */
+  & > *:first-child > *:first-child {
     position: relative;
   }
 
   /* `contain: layout` keeps the shadow, wider than the original, out of the page's scroll width */
-  & > *:first-child > .shadow {
+  & > *:first-child > *:first-child > .shadow {
     contain: layout;
     position: absolute;
     bottom: var(--shadow-offset, 0);
@@ -21,7 +28,7 @@
     z-index: -1;
   }
 
-  & > *:first-child > .shadow::after {
+  & > *:first-child > *:first-child > .shadow::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -37,7 +44,7 @@
 
   /* Auto shadow color: black in light mode, white in dark mode */
   &[data-shadow-auto] {
-    & > *:first-child > .shadow {
+    & > *:first-child > *:first-child > .shadow {
       --shadow-color: light-dark(rgba(0, 0, 0, 0.8), rgba(255, 255, 255, 0.5));
     }
   }
@@ -56,6 +63,7 @@
   position: absolute;
   top: calc(100% + var(--reflection-distance, 0));
   left: 0;
+  width: 100%;
   transform: scaleY(-1) scaleY(var(--reflection-stretch, 1));
   opacity: var(--reflection-opacity);
   pointer-events: none;

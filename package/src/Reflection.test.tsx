@@ -125,7 +125,9 @@ describe('Reflection', () => {
         </div>
       </Reflection>
     );
-    const { container, rerender, getByLabelText } = render(<Content />);
+    const { container, rerender, getByLabelText } = renderInto(<Content />, {
+      wrapper: MantineProvider,
+    });
     expect(container.querySelectorAll('#name')).toHaveLength(1);
     expect(getByLabelText('Name').closest('[inert]')).toBeNull();
     expect(container.querySelector<HTMLInputElement>('#name')?.labels).toHaveLength(1);
@@ -308,7 +310,9 @@ describe('Reflection', () => {
           </div>
         </Reflection>
       );
-      const { container, rerender, unmount } = render(<Content value="m" />);
+      const { container, rerender, unmount } = renderInto(<Content value="m" />, {
+        wrapper: MantineProvider,
+      });
       expect(container.querySelector('input')?.checked).toBe(true);
       rerender(<Content value={null} />);
       rerender(<Content value={null} more />);
@@ -324,9 +328,8 @@ describe('Reflection', () => {
         <p className="content">Text</p>
       </Reflection>
     );
-    const copy = container.querySelector('[inert]');
-    const original = container.querySelector('.content')?.parentElement;
-    expect(copy?.parentElement).toBe(original?.parentElement);
+    const wrapper = container.querySelector('.content')?.closest('.mantine-Reflection-root > *');
+    expect(container.querySelector('[inert]')?.parentElement).toBe(wrapper);
   });
 
   it('forwards ref', () => {

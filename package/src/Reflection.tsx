@@ -482,8 +482,10 @@ export const Reflection = factory<ReflectionFactory>((_props) => {
         }}
       >
         <div>
-          <div ref={originalRef}>{children}</div>
-          {shadow && <span className={classes.shadow} />}
+          <div>
+            <div ref={originalRef}>{children}</div>
+            {shadow && <span className={classes.shadow} />}
+          </div>
           {/* Here and not in the root, which a flex or grid parent can stretch */}
           <div
             ref={copyRef}

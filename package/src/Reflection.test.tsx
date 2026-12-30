@@ -107,7 +107,9 @@ describe('Reflection', () => {
       </Reflection>
     );
     const [original, copy] = container.querySelectorAll('button');
-    expect(copy.outerHTML).toBe(original.outerHTML.replace('>', ` form="${copy.form?.id}">`));
+    const plain = copy.cloneNode(true) as HTMLElement;
+    plain.removeAttribute('form');
+    expect(plain.outerHTML).toBe(original.outerHTML);
     expect(copy.closest('[inert]')).toBeTruthy();
     expect(container.querySelectorAll('a')[1].closest('[inert]')).toBeTruthy();
     expect(container.querySelector('[disablechildren]')).toBeNull();

@@ -18,7 +18,7 @@ function Wrapper() {
               alt="test"
               src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-3.png"
             />
-            <Input placeholder="Press TAB: only the original takes the focus" />
+            <Input placeholder="Press TAB" />
             <Button>Cancel</Button>
           </Stack>
         </Paper>
@@ -47,7 +47,7 @@ function Demo() {
               alt="test"
               src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-3.png"
             />
-            <Input placeholder="Press TAB: only the original takes the focus" />
+            <Input placeholder="Press TAB" />
             <Button>Cancel</Button>
           </Stack>
         </Paper>
